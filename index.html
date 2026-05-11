@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学科管理系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4F46E5;
+            --primary-light: #6366F1;
+            --secondary: #10B981;
+            --accent: #F59E0B;
+            --background: #F8FAFC;
+            --surface: #FFFFFF;
+            --text-primary: #1E293B;
+            --text-secondary: #64748B;
+            --border: #E2E8F0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* 导航栏 */
+        .navbar {
+            position: sticky;
+            top: 0;
+            background: var(--surface);
+            padding: 16px 24px;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .brand h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 16px;
+            background: var(--background);
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* 操作区 */
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--background);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-danger {
+            background: #EF4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+
+        /* 学科卡片网格 */
+        .subjects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+        }
+
+        /* 学科卡片 */
+        .subject-card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--card-accent, var(--primary));
+        }
+
+        .subject-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .category-tag {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            background: var(--category-bg, #EEF2FF);
+            color: var(--category-color, var(--primary));
+        }
+
+        .subject-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: var(--background);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .card-body {
+            margin-bottom: 16px;
+        }
+
+        .subject-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .subject-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .credits-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: linear-gradient(135deg, var(--secondary), #059669);
+            color: white;
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .subject-card:hover .card-actions {
+            opacity: 1;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .empty-text {
+            margin-bottom: 24px;
+        }
+
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--background);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .form-label .required {
+            color: #EF4444;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            background: var(--surface);
+            transition: border-color 0.2s ease;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-input.error,
+        .form-select.error {
+            border-color: #EF4444;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-hint {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .form-error {
+            font-size: 0.75rem;
+            color: #EF4444;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .form-group.has-error .form-error {
+            display: block;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* 提示消息 */
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            padding: 16px 24px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 8px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        /* 确认对话框 */
+        .confirm-dialog {
+            text-align: center;
+            padding: 32px 24px;
+        }
+
+        .confirm-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .confirm-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .confirm-text {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .confirm-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .brand {
+                justify-content: center;
+            }
+
+            .stats {
+                justify-content: center;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .subjects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-actions {
+                opacity: 1;
+            }
+        }
+
+        /* 分类颜色 */
+        .category-语数外 { --card-accent: #4F46E5; --category-bg: #EEF2FF; --category-color: #4F46E5; }
+        .category-理科 { --card-accent: #10B981; --category-bg: #D1FAE5; --category-color: #059669; }
+        .category-文科 { --card-accent: #F59E0B; --category-bg: #FEF3C7; --category-color: #D97706; }
+        .category-艺体 { --card-accent: #EC4899; --category-bg: #FCE7F3; --category-color: #DB2777; }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="brand">
+                <div class="brand-icon">📚</div>
+                <h1>学科管理系统</h1>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-value" id="totalSubjects">0</span>
+                    <span class="stat-label">学科总数</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value" id="totalCredits">0</span>
+                    <span class="stat-label">总学分</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <main class="container">
+        <!-- 操作区 -->
+        <div class="actions">
+            <h2 class="section-title">学科列表</h2>
+            <button class="btn btn-primary" id="addSubjectBtn">
+                <span>+</span>
+                添加学科
+            </button>
+        </div>
+
+        <!-- 学科网格 -->
+        <div class="subjects-grid" id="subjectsGrid">
+            <!-- 动态渲染 -->
+        </div>
+
+        <!-- 空状态 -->
+        <div class="empty-state" id="emptyState" style="display: none;">
+            <div class="empty-icon">📖</div>
+            <h3 class="empty-title">暂无学科信息</h3>
+            <p class="empty-text">点击上方按钮添加您的第一个学科</p>
+            <button class="btn btn-primary" id="emptyAddBtn">
+                <span>+</span>
+                添加学科
+            </button>
+        </div>
+    </main>
+
+    <!-- 添加/编辑模态框 -->
+    <div class="modal-overlay" id="subjectModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">添加学科</h3>
+                <button class="modal-close" id="modalClose">×</button>
+            </div>
+            <form id="subjectForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">
+                            学科名称 <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-input" id="subjectName" placeholder="例如：高等数学" maxlength="50">
+                        <div class="form-error">请输入学科名称</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            学科代码 <span class="required">*</span>
+                        </label>
+                        <input type="text" class="form-input" id="subjectCode" placeholder="例如：MATH001" maxlength="20">
+                        <div class="form-hint">用于系统内部识别的唯一代码</div>
+                        <div class="form-error">请输入学科代码</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            学分 <span class="required">*</span>
+                        </label>
+                        <input type="number" class="form-input" id="subjectCredits" placeholder="例如：4" min="0.5" max="10" step="0.5">
+                        <div class="form-hint">学分范围：0.5 - 10</div>
+                        <div class="form-error">请输入有效的学分（0.5-10）</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            学科类别 <span class="required">*</span>
+                        </label>
+                        <select class="form-select" id="subjectCategory">
+                            <option value="">请选择类别</option>
+                            <option value="语数外">语数外</option>
+                            <option value="理科">理科</option>
+                            <option value="文科">文科</option>
+                            <option value="艺体">艺体</option>
+                        </select>
+                        <div class="form-error">请选择学科类别</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">学科描述</label>
+                        <textarea class="form-textarea" id="subjectDescription" placeholder="简要描述学科内容..." maxlength="200"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 删除确认模态框 -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal" style="max-width: 400px;">
+            <div class="confirm-dialog">
+                <div class="confirm-icon">⚠️</div>
+                <h3 class="confirm-title">确认删除</h3>
+                <p class="confirm-text" id="confirmText">确定要删除这个学科吗？此操作无法撤销。</p>
+                <div class="confirm-actions">
+                    <button class="btn btn-secondary" id="confirmCancel">取消</button>
+                    <button class="btn btn-danger" id="confirmDelete">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 数据存储
+        const STORAGE_KEY = 'subjects_data';
+        
+        // 状态管理
+        let subjects = [];
+        let editingId = null;
+        let deleteId = null;
+
+        // DOM 元素
+        const elements = {
+            subjectsGrid: document.getElementById('subjectsGrid'),
+            emptyState: document.getElementById('emptyState'),
+            totalSubjects: document.getElementById('totalSubjects'),
+            totalCredits: document.getElementById('totalCredits'),
+            subjectModal: document.getElementById('subjectModal'),
+            confirmModal: document.getElementById('confirmModal'),
+            subjectForm: document.getElementById('subjectForm'),
+            modalTitle: document.getElementById('modalTitle'),
+            toast: document.getElementById('toast'),
+            // 表单字段
+            subjectName: document.getElementById('subjectName'),
+            subjectCode: document.getElementById('subjectCode'),
+            subjectCredits: document.getElementById('subjectCredits'),
+            subjectCategory: document.getElementById('subjectCategory'),
+            subjectDescription: document.getElementById('subjectDescription')
+        };
+
+        // 初始化
+        function init() {
+            loadSubjects();
+            renderSubjects();
+            updateStats();
+            bindEvents();
+        }
+
+        // 从 localStorage 加载数据
+        function loadSubjects() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    subjects = JSON.parse(stored);
+                } catch (e) {
+                    subjects = [];
+                }
+            } else {
+                // 添加示例数据
+                subjects = [
+                    {
+                        id: generateId(),
+                        name: '高等数学',
+                        code: 'MATH001',
+                        credits: 4.0,
+                        category: '理科',
+                        description: '包括微积分、线性代数等基础数学知识',
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: generateId(),
+                        name: '大学英语',
+                        code: 'ENG001',
+                        credits: 3.0,
+                        category: '语数外',
+                        description: '培养英语听说读写综合能力',
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: generateId(),
+                        name: '中国近代史',
+                        code: 'HIS001',
+                        credits: 2.5,
+                        category: '文科',
+                        description: '了解中国近现代历史发展脉络',
+                        createdAt: new Date().toISOString()
+                    }
+                ];
+                saveSubjects();
+            }
+        }
+
+        // 保存数据到 localStorage
+        function saveSubjects() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(subjects));
+        }
+
+        // 生成唯一 ID
+        function generateId() {
+            return 'sub_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            // 添加按钮
+            document.getElementById('addSubjectBtn').addEventListener('click', () => openModal());
+            document.getElementById('emptyAddBtn').addEventListener('click', () => openModal());
+            
+            // 模态框关闭
+            document.getElementById('modalClose').addEventListener('click', closeModal);
+            document.getElementById('cancelBtn').addEventListener('click', closeModal);
+            elements.subjectModal.addEventListener('click', (e) => {
+                if (e.target === elements.subjectModal) closeModal();
+            });
+
+            // 表单提交
+            elements.subjectForm.addEventListener('submit', handleSubmit);
+
+            // 删除确认
+            document.getElementById('confirmCancel').addEventListener('click', closeConfirmModal);
+            document.getElementById('confirmDelete').addEventListener('click', handleDelete);
+            elements.confirmModal.addEventListener('click', (e) => {
+                if (e.target === elements.confirmModal) closeConfirmModal();
+            });
+
+            // 表单验证 - 实时清除错误状态
+            ['subjectName', 'subjectCode', 'subjectCredits', 'subjectCategory'].forEach(id => {
+                document.getElementById(id).addEventListener('input', function() {
+                    this.classList.remove('error');
+                    this.closest('.form-group').classList.remove('has-error');
+                });
+            });
+        }
+
+        // 渲染学科列表
+        function renderSubjects() {
+            if (subjects.length === 0) {
+                elements.subjectsGrid.innerHTML = '';
+                elements.emptyState.style.display = 'block';
+                return;
+            }
+
+            elements.emptyState.style.display = 'none';
+            
+            // 按创建时间倒序排列
+            const sorted = [...subjects].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            elements.subjectsGrid.innerHTML = sorted.map(subject => `
+                <div class="subject-card category-${subject.category}">
+                    <div class="card-header">
+                        <span class="category-tag">${subject.category}</span>
+                        <span class="subject-code">${escapeHtml(subject.code)}</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="subject-name">${escapeHtml(subject.name)}</h3>
+                        <p class="subject-description">${escapeHtml(subject.description) || '暂无描述'}</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="credits-badge">
+                            <span>学分</span>
+                            <span>${subject.credits}</span>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-secondary btn-icon" onclick="editSubject('${subject.id}')" title="编辑">✏️</button>
+                            <button class="btn btn-danger btn-icon" onclick="confirmDelete('${subject.id}')" title="删除">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // HTML 转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 更新统计
+        function updateStats() {
+            elements.totalSubjects.textContent = subjects.length;
+            const totalCredits = subjects.reduce((sum, s) => sum + parseFloat(s.credits), 0);
+            elements.totalCredits.textContent = totalCredits.toFixed(1);
+        }
+
+        // 打开模态框
+        function openModal(id = null) {
+            editingId = id;
+            elements.modalTitle.textContent = id ? '编辑学科' : '添加学科';
+            
+            if (id) {
+                const subject = subjects.find(s => s.id === id);
+                if (subject) {
+                    elements.subjectName.value = subject.name;
+                    elements.subjectCode.value = subject.code;
+                    elements.subjectCredits.value = subject.credits;
+                    elements.subjectCategory.value = subject.category;
+                    elements.subjectDescription.value = subject.description || '';
+                }
+            } else {
+                elements.subjectForm.reset();
+            }
+            
+            clearFormErrors();
+            elements.subjectModal.classList.add('active');
+            elements.subjectName.focus();
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            elements.subjectModal.classList.remove('active');
+            editingId = null;
+        }
+
+        // 表单提交
+        function handleSubmit(e) {
+            e.preventDefault();
+            
+            if (!validateForm()) return;
+
+            const subjectData = {
+                name: elements.subjectName.value.trim(),
+                code: elements.subjectCode.value.trim().toUpperCase(),
+                credits: parseFloat(elements.subjectCredits.value),
+                category: elements.subjectCategory.value,
+                description: elements.subjectDescription.value.trim()
+            };
+
+            if (editingId) {
+                // 更新
+                const index = subjects.findIndex(s => s.id === editingId);
+                if (index !== -1) {
+                    subjects[index] = { ...subjects[index], ...subjectData };
+                    showToast('学科信息已更新');
+                }
+            } else {
+                // 新增
+                subjects.push({
+                    id: generateId(),
+                    ...subjectData,
+                    createdAt: new Date().toISOString()
+                });
+                showToast('学科添加成功');
+            }
+
+            saveSubjects();
+            renderSubjects();
+            updateStats();
+            closeModal();
+        }
+
+        // 表单验证
+        function validateForm() {
+            let isValid = true;
+            clearFormErrors();
+
+            // 学科名称
+            if (!elements.subjectName.value.trim()) {
+                showFieldError('subjectName', '请输入学科名称');
+                isValid = false;
+            }
+
+            // 学科代码
+            if (!elements.subjectCode.value.trim()) {
+                showFieldError('subjectCode', '请输入学科代码');
+                isValid = false;
+            } else if (editingId && subjects.some(s => s.code === elements.subjectCode.value.trim().toUpperCase() && s.id !== editingId)) {
+                showFieldError('subjectCode', '该学科代码已存在');
+                isValid = false;
+            } else if (!editingId && subjects.some(s => s.code === elements.subjectCode.value.trim().toUpperCase())) {
+                showFieldError('subjectCode', '该学科代码已存在');
+                isValid = false;
+            }
+
+            // 学分
+            const credits = parseFloat(elements.subjectCredits.value);
+            if (isNaN(credits) || credits < 0.5 || credits > 10) {
+                showFieldError('subjectCredits', '请输入有效的学分（0.5-10）');
+                isValid = false;
+            }
+
+            // 类别
+            if (!elements.subjectCategory.value) {
+                showFieldError('subjectCategory', '请选择学科类别');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // 显示字段错误
+        function showFieldError(fieldId, message) {
+            const field = document.getElementById(fieldId);
+            field.classList.add('error');
+            field.closest('.form-group').classList.add('has-error');
+            field.closest('.form-group').querySelector('.form-error').textContent = message;
+        }
+
+        // 清除表单错误
+        function clearFormErrors() {
+            ['subjectName', 'subjectCode', 'subjectCredits', 'subjectCategory'].forEach(id => {
+                document.getElementById(id).classList.remove('error');
+                document.getElementById(id).closest('.form-group').classList.remove('has-error');
+            });
+        }
+
+        // 编辑学科
+        function editSubject(id) {
+            openModal(id);
+        }
+
+        // 确认删除
+        function confirmDelete(id) {
+            deleteId = id;
+            const subject = subjects.find(s => s.id === id);
+            if (subject) {
+                document.getElementById('confirmText').textContent = `确定要删除「${subject.name}」吗？此操作无法撤销。`;
+            }
+            elements.confirmModal.classList.add('active');
+        }
+
+        // 关闭确认框
+        function closeConfirmModal() {
+            elements.confirmModal.classList.remove('active');
+            deleteId = null;
+        }
+
+        // 执行删除
+        function handleDelete() {
+            if (deleteId) {
+                subjects = subjects.filter(s => s.id !== deleteId);
+                saveSubjects();
+                renderSubjects();
+                updateStats();
+                showToast('学科已删除');
+                closeConfirmModal();
+            }
+        }
+
+        // 显示提示消息
+        function showToast(message) {
+            elements.toast.textContent = message;
+            elements.toast.classList.add('show');
+            setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 1500);
+        }
+
+        // 启动应用
+        init();
+    </script>
+</body>
+</html>
